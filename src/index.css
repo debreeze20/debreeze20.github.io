@@ -164,6 +164,13 @@
   }
 }
 
+/* While jumping between sections, drop the expensive glass blur so the 3D flight stays smooth. */
+.is-warping .glass,
+.is-warping .glass-strong {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

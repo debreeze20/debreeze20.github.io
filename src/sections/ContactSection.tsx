@@ -74,7 +74,7 @@ export function ContactSection({ active }: { active: boolean }) {
                   key={l}
                   initial={reducedMotion ? false : { opacity: 0 }}
                   animate={active || reducedMotion ? { opacity: 1 } : { opacity: 0 }}
-                  transition={{ delay: active ? 0.2 + i * 0.25 : 0 }}
+                  transition={{ delay: active ? 0.7 + i * 0.25 : 0 }}
                   className={i === LINES.length - 1 ? 'text-cyan' : ''}
                 >
                   {l}

@@ -20,7 +20,7 @@ export function HomeSection({ active }: { active: boolean }) {
       : {
           initial: { opacity: 0, y: 18 },
           animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
-          transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] as const },
+          transition: { duration: 0.7, delay: delay + 0.45, ease: [0.2, 0.7, 0.2, 1] as const },
         }
 
   return (

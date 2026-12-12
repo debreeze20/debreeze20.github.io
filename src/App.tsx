@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from 'motion/react'
+import { MotionConfig, motion, type Variants } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { SECTIONS } from './data/sections'
 import { AppContext, type AppContextValue } from './context/NavigationContext'
@@ -9,6 +9,7 @@ import { StarField } from './components/effects/StarField'
 import { Nebula } from './components/effects/Nebula'
 import { CursorGlow } from './components/effects/CursorGlow'
 import { IntroLoader } from './components/effects/IntroLoader'
+import { WarpTransit } from './components/effects/WarpTransit'
 import { TopNav } from './components/nav/TopNav'
 import { SlideControls } from './components/nav/SlideControls'
 import { OrbitalNav } from './components/nav/OrbitalNav'
@@ -41,6 +42,45 @@ const TITLE_IDS: Record<SectionId, string> = {
   contact: 'contact-title',
 }
 
+/**
+ * "Stations" in space. The camera flies forward through the current station
+ * (it scales past the viewer) and the next one approaches from the distance.
+ * Going back reverses the flight. Only transforms and opacity are animated.
+ */
+const EASE_OUT = [0.16, 1, 0.3, 1] as const
+const EASE_IN = [0.7, 0, 0.84, 0] as const
+const STATION_VARIANTS: Variants = {
+  active: {
+    opacity: 1,
+    scale: 1,
+    x: '0vw',
+    rotateY: 0,
+    visibility: 'visible',
+    transition: { delay: 0.38, duration: 0.95, ease: EASE_OUT, opacity: { delay: 0.38, duration: 0.5 } },
+  },
+  passed: {
+    opacity: 0,
+    scale: 2.1,
+    x: '-22vw',
+    rotateY: 14,
+    transition: { duration: 0.55, ease: EASE_IN },
+    transitionEnd: { visibility: 'hidden' },
+  },
+  ahead: {
+    opacity: 0,
+    scale: 0.3,
+    x: '22vw',
+    rotateY: -14,
+    transition: { duration: 0.55, ease: EASE_IN },
+    transitionEnd: { visibility: 'hidden' },
+  },
+}
+const REDUCED_VARIANTS: Variants = {
+  active: { opacity: 1, visibility: 'visible', transition: { duration: 0 } },
+  passed: { opacity: 0, transitionEnd: { visibility: 'hidden' }, transition: { duration: 0 } },
+  ahead: { opacity: 0, transitionEnd: { visibility: 'hidden' }, transition: { duration: 0 } },
+}
+
 export default function App() {
   const reducedMotion = usePrefersReducedMotion()
   const finePointer = useFinePointer()
@@ -70,7 +110,7 @@ export default function App() {
       firstRender.current = false
       return
     }
-    const t = window.setTimeout(() => document.getElementById(TITLE_IDS[section.id])?.focus({ preventScroll: true }), reducedMotion ? 0 : 450)
+    const t = window.setTimeout(() => document.getElementById(TITLE_IDS[section.id])?.focus({ preventScroll: true }), reducedMotion ? 0 : 900)
     return () => clearTimeout(t)
   }, [nav.index, reducedMotion])
 
@@ -93,40 +133,35 @@ export default function App() {
         <IntroLoader reducedMotion={reducedMotion} />
         <Nebula section={nav.index} />
         <StarField section={nav.index} reducedMotion={reducedMotion} />
+        <WarpTransit index={nav.index} direction={nav.direction} reducedMotion={reducedMotion} />
         {finePointer && !reducedMotion && <CursorGlow />}
 
         <TopNav />
 
         <main ref={viewportRef} className="fixed inset-0 z-10 overflow-hidden" aria-roledescription="carousel" aria-label="Portfolio sections">
-          <motion.div
-            className="flex h-full will-change-transform"
-            style={{ width: `${SECTIONS.length * 100}vw` }}
-            animate={{ x: `${-nav.index * 100}vw` }}
-            transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 0.9, ease: [0.65, 0, 0.25, 1] }}
-          >
+          <div className="relative h-full w-full" style={{ perspective: '1400px' }}>
             {SECTIONS.map((s, i) => {
               const Component = SECTION_COMPONENTS[s.id]
               const active = i === nav.index
+              const state = active ? 'active' : i < nav.index ? 'passed' : 'ahead'
               return (
-                <section
+                <motion.section
                   key={s.id}
                   id={`section-${s.id}`}
                   aria-labelledby={TITLE_IDS[s.id]}
                   aria-roledescription="slide"
                   inert={!active}
-                  className="relative h-full w-screen shrink-0 overflow-hidden"
+                  className="absolute inset-0 h-full w-full overflow-hidden will-change-transform"
+                  initial={false}
+                  animate={state}
+                  variants={reducedMotion ? REDUCED_VARIANTS : STATION_VARIANTS}
+                  style={{ transformStyle: 'preserve-3d', zIndex: active ? 2 : 1 }}
                 >
-                  <motion.div
-                    className="h-full w-full"
-                    animate={reducedMotion ? { opacity: 1 } : { opacity: active ? 1 : 0.15, scale: active ? 1 : 0.94 }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                  >
-                    <Component active={active} />
-                  </motion.div>
-                </section>
+                  <Component active={active} />
+                </motion.section>
               )
             })}
-          </motion.div>
+          </div>
         </main>
 
         <SlideControls />

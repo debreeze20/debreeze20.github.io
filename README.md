@@ -108,4 +108,8 @@ public/                   favicon, OG image, resume PDF, robots/sitemap
 - The URL hash tracks the active slide (`#odoo`, `#projects`, …), so back / forward and deep links work.
 - Inactive slides are `inert`; focus moves to each slide's heading after navigating.
 - Modals trap focus, close with Esc, and disable slide navigation while open.
-- `prefers-reduced-motion` turns off the intro, parallax, the 3D planet and slide animations.
+- Moving between sections is a "warp jump": the current station flies past the camera, stars stretch into
+  hyperspace streaks, a portal ring and a destination readout appear, and the next station arrives from the
+  distance (going back reverses the flight). See `STATION_VARIANTS` in `src/App.tsx` and
+  `src/components/effects/WarpTransit.tsx`.
+- `prefers-reduced-motion` turns off the intro, warp jump, parallax and the 3D planet.

@@ -58,7 +58,7 @@ export function useSectionNavigation(locked: boolean): SectionNavigation {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (lockedRef.current || e.altKey || e.ctrlKey || e.metaKey) return
-      const t = e.target as HTMLElement | null
+      const t = e.target instanceof HTMLElement ? e.target : null
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
       if (t?.closest('[role="tablist"], [data-own-arrows]')) return
       switch (e.key) {

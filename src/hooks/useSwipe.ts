@@ -8,7 +8,7 @@ interface SwipeOptions {
 
 const SWIPE_DISTANCE = 60
 const WHEEL_THRESHOLD = 40
-const WHEEL_COOLDOWN = 900
+const WHEEL_COOLDOWN = 1250
 
 /** Finds the nearest vertically scrollable ancestor that can still scroll in the given direction. */
 function canScroll(el: Element | null, deltaY: number, stop: Element): boolean {

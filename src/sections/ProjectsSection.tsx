@@ -58,7 +58,7 @@ export function ProjectsSection({ active }: { active: boolean }) {
                     key={p.id}
                     initial={reducedMotion ? false : { opacity: 0, y: 24 }}
                     animate={active || reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-                    transition={{ duration: 0.5, delay: active ? 0.1 + i * 0.06 : 0 }}
+                    transition={{ duration: 0.5, delay: active ? 0.55 + i * 0.06 : 0 }}
                   >
                     <button
                       type="button"
