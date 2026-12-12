@@ -87,3 +87,14 @@ export interface ErpModule {
   inPractice: string
   connectsTo: string[]
 }
+
+export interface OpenSourceProject {
+  id: string
+  title: string
+  category: string
+  year: string
+  summary: string
+  highlights: string[]
+  stack: string[]
+  repo: string
+}
